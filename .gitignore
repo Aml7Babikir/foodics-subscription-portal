@@ -7,6 +7,6 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
-.claude/settings.local.json
+.claude/
 .idea/
 .vscode/

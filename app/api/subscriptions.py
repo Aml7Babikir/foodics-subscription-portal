@@ -56,7 +56,12 @@ def create_merchant(body: MerchantCreate, db: Session = Depends(get_session)):
 def get_merchant(merchant_id: int, db: Session = Depends(get_session)):
     mm = db.get(m.Merchant, merchant_id)
     if not mm: raise HTTPException(404, "Merchant not found")
-    return _merchant_out(mm, include_subs=True)
+    out = _merchant_out(mm, include_subs=True)
+    # Enrich each subscription with its live quote + invoice list for the CS console.
+    for sub_summary, sub_model in zip(out.get("subscriptions", []), mm.subscriptions):
+        sub_summary["quote"] = quote_subscription(db, sub_model)
+        sub_summary["invoices"] = [_invoice_out(i) for i in sub_model.invoices]
+    return out
 
 
 # --- Subscriptions ---------------------------------------------------------
